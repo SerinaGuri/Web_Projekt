@@ -1,6 +1,6 @@
-
 <script>
-    // Hier werden später die Produkte und die Pagination gespeichert.
+    // Importiert die Produktdaten aus der products.js-Datei.
+    import { products } from '#lib/products.js';
 </script>
 
 <svelte:head>
@@ -45,7 +45,39 @@
                 <p class="text-sm text-gray-500">Our Collection</p>
             </div>
 
-            <!-- Products will be displayed here -->
+        <!-- Produktkarten werden in einem Raster angezeigt. -->
+<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+
+    {#each products as product (product.id)}
+        <!-- Einzelne Produktkarte. -->
+        <div class="overflow-hidden rounded-lg bg-white shadow-sm">
+
+            <!-- Produktbild. -->
+            <img
+                src={product.image}
+                alt={product.name}
+                class="h-64 w-full object-cover"
+            />
+
+            <!-- Produktinformationen. -->
+            <div class="p-4">
+                <p class="text-xs uppercase tracking-wider text-gray-400">
+                    {product.category}
+                </p>
+
+                <h4 class="mt-2 font-semibold">
+                    {product.name}
+                </h4>
+
+                <p class="mt-2 text-gray-600">
+                    €{product.price.toFixed(2)}
+                </p>
+            </div>
+
+        </div>
+    {/each}
+
+</div>
 
         </section>
 
