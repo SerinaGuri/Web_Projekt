@@ -3,13 +3,19 @@
     // Importiert die Produktdaten.
     import { products } from '#lib/products.js';
 
+    // Importiert die aktuellen URL-Informationen.
+    import { page } from '$app/state';
+
+    // Ermöglicht die Aktualisierung der URL.
+    import { pushState } from '$app/navigation';
+
     // Speichert die aktuell ausgewählte Seite.
     let currentPage = $state(1);
 
-    // Speichert die ausgewählte Anzahl der Produkte pro Seite.
+    // Speichert die Anzahl der Produkte pro Seite.
     let itemsPerPage = $state(8);
 
-    // Berechnet die Seitenanzahl neu, wenn sich itemsPerPage ändert.
+    // Berechnet die Gesamtanzahl der Seiten.
     let totalPages = $derived(Math.ceil(products.length / itemsPerPage));
 
     // Berechnet den Startindex der aktuellen Seite.
@@ -18,9 +24,50 @@
     // Berechnet den Endindex der aktuellen Seite.
     let endIndex = $derived(startIndex + itemsPerPage);
 
-    // Wählt nur die Produkte der aktuellen Seite aus.
+    // Wählt die Produkte der aktuellen Seite aus.
     let visibleProducts = $derived(products.slice(startIndex, endIndex));
+
+    // Liest die Seitennummer und Produktanzahl aus der URL.
+    $effect(() => {
+        // Liest die gewünschte Produktanzahl aus der URL.
+        const limit = Number(page.url.searchParams.get('limit'));
+
+        // Erlaubt nur gültige Produktanzahlen.
+        itemsPerPage = [4, 8, 12].includes(limit) ? limit : 8;
+
+        // Liest die Seitennummer und verhindert ungültige Werte.
+        currentPage = Math.min(
+            Math.ceil(products.length / itemsPerPage),
+            Math.max(1, Math.floor(Number(page.url.searchParams.get('page')) || 1))
+        );
+    });
+
+    // Ändert die aktuelle Seite und aktualisiert die URL.
+    function changePage(pageNumber) {
+
+        // Verhindert ungültige Seitennummern.
+        if (pageNumber < 1 || pageNumber > totalPages) {
+            return;
+        }
+
+        // Aktualisiert die aktuell ausgewählte Seite.
+        currentPage = pageNumber;
+
+        // Erstellt eine Kopie der aktuellen URL.
+        const url = new URL(page.url);
+
+        // Speichert die Seitennummer in der URL.
+        url.searchParams.set('page', currentPage);
+
+        // Speichert die Produktanzahl in der URL.
+        url.searchParams.set('limit', itemsPerPage);
+
+        // Aktualisiert die URL ohne vollständiges Neuladen.
+        pushState(url, {});
+    }
 </script>
+
+
 
 
 <svelte:head>
@@ -77,17 +124,26 @@
     </label>
 
     <!-- Speichert die ausgewählte Produktanzahl und setzt die Seite zurück. -->
-    <select
-        id="pageSize"
-        bind:value={itemsPerPage}
-        onchange={() => currentPage = 1}
-        class="rounded-md border bg-white px-4 py-2"
-    >
-        <!-- Verfügbare Produktanzahlen pro Seite. -->
-        <option value={4}>4</option>
-        <option value={8}>8</option>
-        <option value={12}>12</option>
-    </select>
+    
+<!-- Ermöglicht die Auswahl der Produktanzahl pro Seite. -->
+<select
+    id="pageSize"
+    value={itemsPerPage}
+    onchange={(event) => {
+        // Speichert die neu ausgewählte Produktanzahl.
+        itemsPerPage = Number(event.currentTarget.value);
+
+        // Wechselt zur ersten Seite und aktualisiert die URL.
+        changePage(1);
+    }}
+    class="rounded-md border bg-white px-4 py-2"
+>
+    <!-- Verfügbare Produktanzahlen pro Seite. -->
+    <option value={4}>4</option>
+    <option value={8}>8</option>
+    <option value={12}>12</option>
+</select>
+
 
 </div>
           
@@ -132,7 +188,7 @@
 
     <!-- Wechselt zur vorherigen Seite. -->
     <button
-        onclick={() => currentPage--}
+        onclick={() => changePage(currentPage - 1)}
         disabled={currentPage === 1}
         class="rounded-md border px-4 py-2 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
     >
@@ -144,7 +200,7 @@
 
         <!-- Wechselt zur ausgewählten Seite und markiert die aktive Seite. -->
         <button
-            onclick={() => currentPage = index + 1}
+            onclick={() => changePage(index + 1)}
             class="rounded-md border px-4 py-2
                 {currentPage === index + 1
                     ? 'bg-black text-white'
@@ -157,7 +213,7 @@
 
     <!-- Wechselt zur nächsten Seite. -->
     <button
-        onclick={() => currentPage++}
+        onclick={() => changePage(currentPage + 1)}
         disabled={currentPage === totalPages}
         class="rounded-md border px-4 py-2 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
     >
