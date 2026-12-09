@@ -1,7 +1,7 @@
 
 <script>
     // Importiert die Produktdaten.
-    import { products } from '$lib/products.js';
+    import { products } from '#lib/products.js';
 
     // Speichert die aktuell ausgewählte Seite.
     let currentPage = $state(1);
@@ -96,6 +96,45 @@
 
         </div>
     {/each}
+
+</div>
+
+<!-- Navigation zwischen den einzelnen Seiten. -->
+<div class="mt-12 flex items-center justify-center gap-3">
+
+    <!-- Wechselt zur vorherigen Seite. -->
+    <button
+        onclick={() => currentPage--}
+        disabled={currentPage === 1}
+        class="rounded-md border px-4 py-2 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+        Previous
+    </button>
+
+    <!-- Erstellt einen Button für jede verfügbare Seite. -->
+    {#each Array.from({ length: totalPages }) as _, index}
+
+        <!-- Wechselt zur ausgewählten Seite und markiert die aktive Seite. -->
+        <button
+            onclick={() => currentPage = index + 1}
+            class="rounded-md border px-4 py-2
+                {currentPage === index + 1
+                    ? 'bg-black text-white'
+                    : 'bg-white hover:bg-gray-200'}"
+        >
+            {index + 1}
+        </button>
+
+    {/each}
+
+    <!-- Wechselt zur nächsten Seite. -->
+    <button
+        onclick={() => currentPage++}
+        disabled={currentPage === totalPages}
+        class="rounded-md border px-4 py-2 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+        Next
+    </button>
 
 </div>
 
