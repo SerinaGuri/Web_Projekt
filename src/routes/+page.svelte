@@ -62,8 +62,11 @@
             <div class="mb-6 flex items-center justify-between">
                 <h3 class="text-xl font-semibold">All Products</h3>
 
-                <p class="text-sm text-gray-500">Our Collection</p>
-            </div>
+<!-- Zeigt den aktuellen Produktbereich und die Gesamtanzahl an. -->
+<p class="text-sm text-gray-500">
+    Showing {startIndex + 1}–{Math.min(endIndex, products.length)}
+    of {products.length} products
+</p>            </div>
 
         <!-- Produktkarten werden in einem Raster angezeigt. -->
 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
