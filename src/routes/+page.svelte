@@ -28,43 +28,46 @@
     let visibleProducts = $derived(products.slice(startIndex, endIndex));
 
     // Liest die Seitennummer und Produktanzahl aus der URL.
-    $effect(() => {
-        // Liest die gewünschte Produktanzahl aus der URL.
-        const limit = Number(page.url.searchParams.get('limit'));
+    // Synchronisiert die Pagination mit den URL-Parametern.
+$effect(() => {
+    // Liest die Produktanzahl aus der URL.
+    const limit = Number(page.url.searchParams.get('limit'));
 
-        // Erlaubt nur gültige Produktanzahlen.
-        itemsPerPage = [4, 8, 12].includes(limit) ? limit : 8;
+    // Überprüft die Produktanzahl.
+    const validLimit = [4, 8, 12].includes(limit) ? limit : 8;
 
-        // Liest die Seitennummer und verhindert ungültige Werte.
-        currentPage = Math.min(
-            Math.ceil(products.length / itemsPerPage),
-            Math.max(1, Math.floor(Number(page.url.searchParams.get('page')) || 1))
-        );
-    });
+    // Aktualisiert die Produktanzahl.
+    itemsPerPage = validLimit;
+
+    // Aktualisiert die aktuelle Seitennummer.
+    currentPage = Math.min(
+        Math.ceil(products.length / validLimit),
+        Math.max(1, Math.floor(Number(page.url.searchParams.get('page')) || 1))
+    );
+});
 
     // Ändert die aktuelle Seite und aktualisiert die URL.
-    function changePage(pageNumber) {
+    // Aktualisiert die Seitennummer und die Produktanzahl.
+function changePage(pageNumber, limit = itemsPerPage) {
 
-        // Verhindert ungültige Seitennummern.
-        if (pageNumber < 1 || pageNumber > totalPages) {
-            return;
-        }
+    // Aktualisiert die Anzahl der Produkte pro Seite.
+    itemsPerPage = limit;
 
-        // Aktualisiert die aktuell ausgewählte Seite.
-        currentPage = pageNumber;
+    // Aktualisiert die aktuell ausgewählte Seite.
+    currentPage = pageNumber;
 
-        // Erstellt eine Kopie der aktuellen URL.
-        const url = new URL(page.url);
+    // Erstellt eine Kopie der aktuellen URL.
+    const url = new URL(page.url);
 
-        // Speichert die Seitennummer in der URL.
-        url.searchParams.set('page', currentPage);
+    // Speichert die aktuelle Seitennummer in der URL.
+    url.searchParams.set('page', pageNumber);
 
-        // Speichert die Produktanzahl in der URL.
-        url.searchParams.set('limit', itemsPerPage);
+    // Speichert die Produktanzahl in der URL.
+    url.searchParams.set('limit', limit);
 
-        // Aktualisiert die URL ohne vollständiges Neuladen.
-        pushState(url, {});
-    }
+    // Aktualisiert die URL ohne vollständiges Neuladen.
+    pushState(url, {});
+}
 
 // Erstellt eine verkürzte Liste der sichtbaren Seitennummern.
 function getVisiblePages(current, total) {
@@ -161,16 +164,12 @@ let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
     <!-- Speichert die ausgewählte Produktanzahl und setzt die Seite zurück. -->
     
 <!-- Ermöglicht die Auswahl der Produktanzahl pro Seite. -->
+<!-- Ermöglicht die Auswahl der Produktanzahl pro Seite. -->
+<!-- Ermöglicht die Auswahl der Produktanzahl pro Seite. -->
 <select
     id="pageSize"
     value={itemsPerPage}
-    onchange={(event) => {
-        // Speichert die neu ausgewählte Produktanzahl.
-        itemsPerPage = Number(event.currentTarget.value);
-
-        // Wechselt zur ersten Seite und aktualisiert die URL.
-        changePage(1);
-    }}
+    onchange={(event) => changePage(1, Number(event.currentTarget.value))}
     class="rounded-md border bg-white px-4 py-2"
 >
     <!-- Verfügbare Produktanzahlen pro Seite. -->
