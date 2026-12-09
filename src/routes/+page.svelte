@@ -6,11 +6,11 @@
     // Speichert die aktuell ausgewählte Seite.
     let currentPage = $state(1);
 
-    // Legt die Anzahl der Produkte pro Seite fest.
-    const itemsPerPage = 8;
+    // Speichert die ausgewählte Anzahl der Produkte pro Seite.
+    let itemsPerPage = $state(8);
 
-    // Berechnet die Gesamtanzahl der Seiten.
-    const totalPages = Math.ceil(products.length / itemsPerPage);
+    // Berechnet die Seitenanzahl neu, wenn sich itemsPerPage ändert.
+    let totalPages = $derived(Math.ceil(products.length / itemsPerPage));
 
     // Berechnet den Startindex der aktuellen Seite.
     let startIndex = $derived((currentPage - 1) * itemsPerPage);
@@ -62,11 +62,36 @@
             <div class="mb-6 flex items-center justify-between">
                 <h3 class="text-xl font-semibold">All Products</h3>
 
-<!-- Zeigt den aktuellen Produktbereich und die Gesamtanzahl an. -->
-<p class="text-sm text-gray-500">
-    Showing {startIndex + 1}–{Math.min(endIndex, products.length)}
-    of {products.length} products
-</p>            </div>
+            <!-- Zeigt den aktuellen Produktbereich und die Gesamtanzahl an. -->
+                <p class="text-sm text-gray-500">
+                    Showing {startIndex + 1}–{Math.min(endIndex, products.length)}
+                     of {products.length} products
+                </p> 
+                
+<!-- Ermöglicht die Auswahl der Produktanzahl pro Seite. -->
+<div class="mb-6 flex items-center justify-end gap-3">
+
+    <!-- Beschriftung des Auswahlfeldes. -->
+    <label for="pageSize" class="text-sm text-gray-500">
+        Products per page:
+    </label>
+
+    <!-- Speichert die ausgewählte Produktanzahl und setzt die Seite zurück. -->
+    <select
+        id="pageSize"
+        bind:value={itemsPerPage}
+        onchange={() => currentPage = 1}
+        class="rounded-md border bg-white px-4 py-2"
+    >
+        <!-- Verfügbare Produktanzahlen pro Seite. -->
+        <option value={4}>4</option>
+        <option value={8}>8</option>
+        <option value={12}>12</option>
+    </select>
+
+</div>
+          
+             </div>
 
         <!-- Produktkarten werden in einem Raster angezeigt. -->
 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
