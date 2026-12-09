@@ -65,6 +65,40 @@
         // Aktualisiert die URL ohne vollständiges Neuladen.
         pushState(url, {});
     }
+
+// Erstellt eine verkürzte Liste der sichtbaren Seitennummern.
+function getVisiblePages(current, total) {
+
+    // Speichert die sichtbaren Seitennummern und Auslassungspunkte.
+    const pages = [];
+
+    // Durchläuft alle verfügbaren Seiten.
+    for (let i = 1; i <= total; i++) {
+
+        // Zeigt alle Seiten an, wenn es maximal 7 Seiten gibt.
+        // Ansonsten werden die erste, letzte und benachbarte Seiten angezeigt.
+        if (
+            total <= 7 ||
+            i === 1 ||
+            i === total ||
+            Math.abs(i - current) <= 1
+        ) {
+            pages.push(i);
+        }
+
+        // Fügt Auslassungspunkte für ausgeblendete Seiten hinzu.
+        else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+        }
+    }
+
+    // Gibt die fertige Liste zurück.
+    return pages;
+}
+
+// Aktualisiert die sichtbaren Seiten bei jeder Änderung der Pagination.
+let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
+
 </script>
 
 
@@ -196,20 +230,35 @@
     </button>
 
     <!-- Erstellt einen Button für jede verfügbare Seite. -->
-    {#each Array.from({ length: totalPages }) as _, index}
+    
+<!-- Zeigt die sichtbaren Seitennummern an. -->
+{#each visiblePages as pageNumber}
 
-        <!-- Wechselt zur ausgewählten Seite und markiert die aktive Seite. -->
+    {#if pageNumber === '...'}
+
+        <!-- Kennzeichnet ausgeblendete Seiten. -->
+        <span class="px-2 text-gray-500">
+            ...
+        </span>
+
+    {:else}
+
+        <!-- Navigiert zur ausgewählten Seite. -->
         <button
-            onclick={() => changePage(index + 1)}
+            onclick={() => changePage(pageNumber)}
+            aria-current={currentPage === pageNumber ? 'page' : undefined}
             class="rounded-md border px-4 py-2
-                {currentPage === index + 1
+                {currentPage === pageNumber
                     ? 'bg-black text-white'
                     : 'bg-white hover:bg-gray-200'}"
         >
-            {index + 1}
+            {pageNumber}
         </button>
 
-    {/each}
+    {/if}
+
+{/each}
+
 
     <!-- Wechselt zur nächsten Seite. -->
     <button
