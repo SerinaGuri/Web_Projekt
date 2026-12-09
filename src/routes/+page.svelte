@@ -121,8 +121,8 @@ let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
     </nav>
 
     <!-- Introduction -->
-    <main class="mx-auto max-w-7xl px-8 py-16">
-
+<!-- Passt die Abstände an die jeweilige Bildschirmgröße an. -->
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-16">
         <section class="mb-12">
             <p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-500">
                 Discover our collection
@@ -140,8 +140,9 @@ let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
 
         <!-- Product information -->
         <section>
-            <div class="mb-6 flex items-center justify-between">
-                <h3 class="text-xl font-semibold">All Products</h3>
+<!-- Ordnet die Produktinformationen abhängig von der Bildschirmgröße an. -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <h3 class="text-xl font-semibold">All Products</h3>
 
             <!-- Zeigt den aktuellen Produktbereich und die Gesamtanzahl an. -->
                 <p class="text-sm text-gray-500">
@@ -194,7 +195,7 @@ let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
             <img
                 src={product.image}
                 alt={product.name}
-                class="h-64 w-full object-cover"
+                class="h-56 w-full object-cover sm:h-64"
             />
 
             <!-- Produktinformationen. -->
@@ -217,8 +218,8 @@ let visiblePages = $derived(getVisiblePages(currentPage, totalPages));
 
 </div>
 
-<!-- Navigation zwischen den einzelnen Seiten. -->
-<div class="mt-12 flex items-center justify-center gap-3">
+<!-- Ordnet die Seitennavigation flexibel an und erlaubt einen Zeilenumbruch. -->
+<div class="mt-12 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
 
     <!-- Wechselt zur vorherigen Seite. -->
     <button
