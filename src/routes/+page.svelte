@@ -1,7 +1,27 @@
+
 <script>
-    // Importiert die Produktdaten aus der products.js-Datei.
-    import { products } from '#lib/products.js';
+    // Importiert die Produktdaten.
+    import { products } from '$lib/products.js';
+
+    // Speichert die aktuell ausgewählte Seite.
+    let currentPage = $state(1);
+
+    // Legt die Anzahl der Produkte pro Seite fest.
+    const itemsPerPage = 8;
+
+    // Berechnet die Gesamtanzahl der Seiten.
+    const totalPages = Math.ceil(products.length / itemsPerPage);
+
+    // Berechnet den Startindex der aktuellen Seite.
+    let startIndex = $derived((currentPage - 1) * itemsPerPage);
+
+    // Berechnet den Endindex der aktuellen Seite.
+    let endIndex = $derived(startIndex + itemsPerPage);
+
+    // Wählt nur die Produkte der aktuellen Seite aus.
+    let visibleProducts = $derived(products.slice(startIndex, endIndex));
 </script>
+
 
 <svelte:head>
     <title>UNIX. | Product Catalogue</title>
@@ -48,7 +68,7 @@
         <!-- Produktkarten werden in einem Raster angezeigt. -->
 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
 
-    {#each products as product (product.id)}
+    {#each visibleProducts as product (product.id)}
         <!-- Einzelne Produktkarte. -->
         <div class="overflow-hidden rounded-lg bg-white shadow-sm">
 
